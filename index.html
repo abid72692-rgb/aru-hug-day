@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You | Our Journey</title>
+    <style>
+        :root {
+            --bg-color: #fdfcf0;
+            --text-color: #5d4037;
+            --accent-pink: #f4c2c2;
+            --accent-lavender: #dcd0ff;
+            --glow-gold: rgba(255, 215, 0, 0.7);
+            --font-main: 'Georgia', serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .page {
+            display: none;
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            width: 100%;
+            padding: 2rem;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 2.5s ease;
+        }
+
+        .active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        button {
+            margin-top: 2rem;
+            padding: 15px 35px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--accent-pink);
+            border-radius: 30px;
+            color: var(--text-color);
+            font-style: italic;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        button:hover {
+            background: var(--accent-pink);
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px var(--glow-gold);
+        }
+
+        /* Page 1: Pathway Automatic Animation */
+        .pathway-text p {
+            font-size: 1.6rem;
+            margin: 1.5rem 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.5s ease;
+        }
+
+        /* Page 2: Cards */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 25px;
+            width: 90%;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: #fff;
+            height: 280px;
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 1s ease;
+        }
+
+        .card.blurred img { filter: blur(15px) grayscale(0.5); }
+        .card.revealed { transform: scale(1.05); box-shadow: 0 0 30px var(--glow-gold); }
+        .card.revealed img { filter: blur(0) grayscale(0); }
+
+        .card-overlay {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            opacity: 0;
+            transition: 0.5s;
+        }
+
+        .card.revealed .card-overlay { opacity: 1; }
+
+        /* Page 4: Final Screen */
+        .split-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 80vh;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .letter-side {
+            flex: 6;
+            padding: 50px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+            max-height: 100%;
+            overflow-y: auto;
+        }
+
+        .photo-side { flex: 4; display: flex; flex-direction: column; align-items: center; }
+
+        .final-photo {
+            width: 100%;
+            border: 12px solid white;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.1);
+            animation: floating 5s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translatey(0) rotate(-1deg); }
+            50% { transform: translatey(-15px) rotate(1deg); }
+        }
+
+        /* Success Overlay */
+        #hug-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #fffdf0, #ffe0b2);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .heart-glow { font-size: 80px; text-shadow: 0 0 20px #ff5252; animation: beat 1s infinite; }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        @media (max-width: 850px) {
+            .split-container { flex-direction: column-reverse; height: auto; padding-top: 50px;}
+            .letter-side, .photo-side { width: 100%; flex: none; }
+            body { overflow-y: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles"></canvas>
+
+    <section id="page1" class="page active">
+        <div class="pathway-text">
+            <p id="t1">Some memories never leave.</p>
+            <p id="t2">They just wait quietly…</p>
+            <p id="t3">For us to walk back to them.</p>
+        </div>
+        <button onclick="nextPage(2)" id="btn1" style="opacity:0; transition: opacity 1.5s ease;">Walk with me</button>
+    </section>
+
+    <section id="page2" class="page">
+        <h2 style="margin-bottom: 2rem; font-weight: 300; font-style: italic;">Tap to remember...</h2>
+        <div class="memory-grid">
+            <div class="card blurred" onclick="revealCard(this)">
+                <img src="memory1.jpg" alt="Memory 1">
+                <div class="card-overlay">"That walk… it wasn’t special to the world, but it was everything to me."</div>
+            </div>
+            <div class="card blurred" onclick="revealCard(this)">
+                <img src="memory2.jpg" alt="Memory 2">
+                <div class="card-overlay">"That hug… it lasted seconds, but stayed forever. Peace finding me."</div>
+            </div>
+            <div class="card blurred" onclick="revealCard(this)">
+                <img src="memory3.jpg" alt="Memory 3">
+                <div class="card-overlay">"Your smile became the most beautiful part of my day."</div>
+            </div>
+            <div class="card blurred" onclick="revealCard(this)">
+                <img src="memory4.jpg" alt="Memory 4">
+                <div class="card-overlay">"You were simply being you… and I was quietly falling more."</div>
+            </div>
+            <div class="card blurred" onclick="revealCard(this)">
+                <img src="memory5.jpg" alt="Memory 5">
+                <div class="card-overlay">"Our hands said everything… in silence, they made promises."</div>
+            </div>
+        </div>
+        <button id="btn2" style="display:none;" onclick="nextPage(3)">Keep walking</button>
+    </section>
+
+    <section id="page3" class="page">
+        <div style="max-width: 600px; font-style: italic;">
+            <p style="font-size: 1.4rem; margin: 20px;">Some memories became distance.</p>
+            <p style="font-size: 1.4rem; margin: 20px;">Some hugs were never given.</p>
+            <p style="font-size: 1.4rem; margin: 20px;">But my feelings never left.</p>
+        </div>
+        <button onclick="nextPage(4)">One last step</button>
+    </section>
+
+    <section id="page4" class="page">
+        <div class="split-container">
+            <div class="letter-side">
+                <div id="typewriter" style="font-size: 1.15rem; white-space: pre-wrap;"></div>
+                <button id="final-btn" style="display:none; margin-top: 30px;" onclick="finalHug()">Accept this hug</button>
+            </div>
+            <div class="photo-side">
+                <img src="final_hug.jpg" class="final-photo" alt="Final Memory">
+            </div>
+        </div>
+    </section>
+
+    <div id="hug-overlay">
+        <div class="heart-glow">❤️</div>
+        <h2 style="font-weight: 300; font-size: 2.2rem; margin-top: 20px;">You will always be my home, Aru......</h2>
+        <h3 style="font-weight: 300; font-size: 1.8rem; margin-top: 15px; color: #d32f2f;">আমি তোমাকে অনেক ভালোবাসি পাখি</h3>
+        <p style="margin-top: 20px; font-style: italic; opacity: 0.7;">Close your eyes... I'm holding you.</p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 1,
+                    speed: Math.random() * 0.4 + 0.1,
+                    opacity: Math.random()
+                });
+            }
+        }
+        function animateParticles() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if(p.y < 0) p.y = canvas.height;
+                ctx.fillStyle = `rgba(255, 215, 0, ${p.opacity})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        function nextPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + num).classList.add('active');
+            if(num === 4) startLetter();
+        }
+
+        // AUTOMATIC Page 1 Animation
+        window.onload = () => {
+            initParticles();
+            animateParticles();
+            
+            setTimeout(() => {
+                const t1 = document.getElementById('t1');
+                t1.style.opacity = 1; t1.style.transform = "translateY(0)";
+                
+                setTimeout(() => {
+                    const t2 = document.getElementById('t2');
+                    t2.style.opacity = 1; t2.style.transform = "translateY(0)";
+                    
+                    setTimeout(() => {
+                        const t3 = document.getElementById('t3');
+                        t3.style.opacity = 1; t3.style.transform = "translateY(0)";
+                        
+                        setTimeout(() => {
+                            document.getElementById('btn1').style.opacity = 1;
+                        }, 1500);
+                    }, 2000);
+                }, 2000);
+            }, 1000);
+        };
+
+        let revealed = 0;
+        function revealCard(el) {
+            if(el.classList.contains('blurred')) {
+                el.classList.replace('blurred', 'revealed');
+                revealed++;
+                if(revealed >= 5) document.getElementById('btn2').style.display = "block";
+            }
+        }
+
+        const text = `I walked back through every memory…\n\nevery step, every moment, every smile.\n\nAnd I realized something…\n\nYou were never just a memory.\nYou were my comfort.\nYou were my peace.\nYou were my safest place.\n\nI know I made mistakes.\nI know I hurt the heart that only ever cared for me.\n\nIf I could, I would undo every moment that caused you pain.\nBut since I cannot…\nall I can do is stand here,\nwith every apology in my heart,\nand every love that never left.\n\nThis hug carries everything I never said properly.\n\nMy sorry. My care. My love.\n\nAnd every small piece of me…\nthat still belongs with you.`;
+
+        function startLetter() {
+            const el = document.getElementById('typewriter');
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 45);
+                    const side = document.querySelector('.letter-side');
+                    side.scrollTop = side.scrollHeight;
+                } else {
+                    document.getElementById('final-btn').style.display = "block";
+                }
+            }
+            type();
+        }
+
+        function finalHug() {
+            document.getElementById('hug-overlay').style.display = 'flex';
+        }
+
+        window.addEventListener('resize', initParticles);
+    </script>
+</body>
+</html>
