@@ -1,0 +1,1 @@
+# aru-hug-day
